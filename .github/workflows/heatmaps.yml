@@ -1,0 +1,24 @@
+name: Publish city heatmaps
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [heatmaps.mjs, .github/workflows/heatmaps.yml]
+  workflow_run:
+    workflows: [Daily ordered city scans]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: write
+concurrency: city-heatmaps
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node heatmaps.mjs --publish
+        env:
+          GH_TOKEN: ${{ github.token }}
